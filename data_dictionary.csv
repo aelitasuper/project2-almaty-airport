@@ -1,0 +1,22 @@
+column,meaning,type,unit,allowed_range,missing_value_code
+hour_start,Start of the one-hour interval (local time Almaty UTC+5),datetime,YYYY-MM-DD HH:MM,2026-01-01 00:00 to 2026-06-30 23:00 (4344 hours),never missing
+date,Calendar date of hour_start,date,YYYY-MM-DD,2026-01-01 to 2026-06-30,never missing
+hour,Hour of day,integer,hour,0-23,never missing
+weekday,Day of week,categorical,-,Mon Tue Wed Thu Fri Sat Sun,never missing
+month,Month,categorical,-,Jan Feb Mar Apr May Jun,never missing
+roster_shift,Shift of the clock-based booth roster,categorical,-,night (00-05) morning (06-11) afternoon (12-17) evening (18-23),never missing
+flights_scheduled,International arrivals scheduled to land in this hour,integer,flights,0-15,never missing
+flights_arrived,International arrivals that actually landed (on-block) in this hour (GROUP variable for H0 pair 1),integer,flights,0-15,never missing
+arrival_group,flights_arrived grouped,categorical,-,0 / 1-2 / 3 / 4+,never missing
+offslot_flights,Flights landing in this hour 15+ min earlier or later than scheduled (GROUP variable for H0 pair 2),integer,flights,0-flights_arrived,never missing
+pax_to_passport,Arriving passengers of those flights who queue at passport control (booths + e-gates),integer,passengers,0-2500,never missing (0 when no flights)
+share_foreign_pct,Share of foreign passport holders among pax_to_passport,float,%,0-100,empty = no passengers in the hour
+desks_rostered,Passport booths planned by the roster for this hour,integer,booths,0-32,never missing
+desks_open,Passport booths actually staffed,integer,booths,0-32,never missing (1% imputed: see desks_imputed)
+egates_open,Automated passport gates working (citizens only),integer,gates,0-4,never missing
+pax_per_desk,pax_to_passport / desks_open,float,passengers per booth,0-250,never missing
+avg_wait_min,TARGET. Average queue time before the booth/e-gate for passengers of flights that landed in this hour,float,minutes,0-300,empty = no flights in the hour (structural) or sensor outage (raw code -1) or sentinel (raw 999)
+p90_wait_min,90th percentile of queue time (same passengers),float,minutes,0-400,empty = as avg_wait_min
+wait_over_30,1 if avg_wait_min > 30 (service level breached) else 0; TARGET for H0 pair 2,binary,-,0/1,empty when avg_wait_min is empty
+desks_imputed,True if desks_open was empty in raw and filled with the median for the same hour of day,boolean,-,True/False,never missing
+pax_sign_fixed,True if raw pax_to_passport was negative (counter reset) and the absolute value was used,boolean,-,True/False,never missing
